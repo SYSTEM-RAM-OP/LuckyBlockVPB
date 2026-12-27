@@ -1,0 +1,28 @@
+{
+  "parent": "luckyblockvpb:first_epic",
+  "display": {
+    "icon": {
+      "item": "luckyblockvpb:lucky_block_vpb"
+    },
+    "title": {
+      "translate": "advancements.luckyblockvpb.jackpot.title"
+    },
+    "description": {
+      "translate": "advancements.luckyblockvpb.jackpot.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code_trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code_trigger"
+    ]
+  ]
+}

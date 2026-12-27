@@ -1,0 +1,15 @@
+{
+  "item_group.luckyblockvpb.lucky_block_vpb_tab": "Lucky Block VPB",
+  "block.luckyblockvpb.lucky_block_vpb": "Lucky Block VPB",
+  "luckyblockvpb.jackpot.announce": "JACKPOT! Lucky Block VPB burst at %s, %s, %s!",
+  "advancements.luckyblockvpb.root.title": "Lucky Block VPB",
+  "advancements.luckyblockvpb.root.description": "Break your first VPB Lucky Block",
+  "advancements.luckyblockvpb.first_gun.title": "Gunslinger",
+  "advancements.luckyblockvpb.first_gun.description": "Loot your first gun from a VPB Lucky Block",
+  "advancements.luckyblockvpb.first_epic.title": "Jack of All Trades",
+  "advancements.luckyblockvpb.first_epic.description": "Loot your first EPIC drop from a VPB Lucky Block",
+  "advancements.luckyblockvpb.jackpot.title": "JACKPOT!",
+  "advancements.luckyblockvpb.jackpot.description": "Trigger a lucky-block burst jackpot",
+  "advancements.luckyblockvpb.collector.title": "The Collector",
+  "advancements.luckyblockvpb.collector.description": "Break 100 VPB Lucky Blocks"
+}

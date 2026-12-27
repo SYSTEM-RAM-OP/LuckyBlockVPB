@@ -1,0 +1,15 @@
+{
+  "item_group.luckyblockvpb.lucky_block_vpb_tab": "幸运方块 VPB",
+  "block.luckyblockvpb.lucky_block_vpb": "幸运方块 VPB",
+  "luckyblockvpb.jackpot.announce": "头奖！幸运方块 VPB 在 %s、%s、%s 爆发！",
+  "advancements.luckyblockvpb.root.title": "幸运方块 VPB",
+  "advancements.luckyblockvpb.root.description": "打破你的第一个 VPB 幸运方块",
+  "advancements.luckyblockvpb.first_gun.title": "枪手",
+  "advancements.luckyblockvpb.first_gun.description": "从 VPB 幸运方块中开出第一把枪",
+  "advancements.luckyblockvpb.first_epic.title": "全能达人",
+  "advancements.luckyblockvpb.first_epic.description": "从 VPB 幸运方块中开出第一件史诗掉落",
+  "advancements.luckyblockvpb.jackpot.title": "头奖！",
+  "advancements.luckyblockvpb.jackpot.description": "触发一次幸运方块爆发头奖",
+  "advancements.luckyblockvpb.collector.title": "收藏家",
+  "advancements.luckyblockvpb.collector.description": "打破 100 个 VPB 幸运方块"
+}

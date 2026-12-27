@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+.mcreator/
+.eclipse/
+.idea/
+*.class
+*.log
+neoforge/

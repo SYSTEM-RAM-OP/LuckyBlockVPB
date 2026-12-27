@@ -1,0 +1,168 @@
+plugins {
+    id 'eclipse'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.121'
+    id 'maven-publish'
+}
+
+repositories.clear()
+repositories {
+    mavenCentral()
+    maven { url = "https://libraries.minecraft.net/" }
+    maven { url = "https://neoforged.forgecdn.net/releases" }
+    maven { url = "https://neoforged.forgecdn.net/mojang-meta" }
+    maven { url = "https://maven.minecraftforge.net/" }
+}
+
+version = '0.1.0'
+base.archivesName = "LuckyBlockVPB"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    version = "1.20.1-47.4.13"
+
+    runs {
+        client {
+            client()
+
+            def mcreatorJvmOptions = System.getenv('MCREATOR_JVM_OPTIONS')
+            if (mcreatorJvmOptions) {
+                mcreatorJvmOptions.split("\\s+").findAll { it.trim() }.each { arg ->
+                    jvmArgument(arg)
+                }
+            }
+        }
+        server {
+            server()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        mcreator {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+}
+
+def lootReferenceFile = file('tools/reference-ids.json')
+def lootSourceFile = file('src/main/java/net/mcreator/luckyblockvpb/loot/LuckyBlockLoot.java')
+
+tasks.register('validateLootIds') {
+    group = 'verification'
+    description = 'Checks that every loot id in LuckyBlockLoot.java exists in the installed mods.'
+
+    inputs.file(lootSourceFile)
+    inputs.file(lootReferenceFile)
+
+    onlyIf {
+        lootReferenceFile.exists() && !providers.gradleProperty('skipLootIdValidation').map { it.toBoolean() }.getOrElse(false)
+    }
+
+    doLast {
+        def reference = new groovy.json.JsonSlurper().parse(lootReferenceFile)
+        def source = lootSourceFile.getText('UTF-8')
+        def guns = reference.guns as List
+        def ammo = reference.ammo as List
+        def attachments = reference.attachments as List
+        def misc = reference.misc as List
+        def blocks = reference.blocks as List
+        def problems = []
+
+        def each = { String regex, Closure action ->
+            def matcher = source =~ regex
+            while (matcher.find()) {
+                action(matcher)
+            }
+        }
+
+        each(/LOOT_TABLE\.add\(gun\("([^"]+)",\s*"([^"]+)"\)\)/) { m ->
+            if (!guns.contains(m.group(1))) {
+                problems << "gun '${m.group(1)}' is not in reference-ids.json"
+            }
+            // VPB 枪必须与对应 VPB 弹药配对同时掉落
+            if (!ammo.contains(m.group(2))) {
+                problems << "gun '${m.group(1)}' is paired with ammo '${m.group(2)}' which is not in reference-ids.json"
+            }
+        }
+
+        def ammoEntries = 0
+        each(/LOOT_TABLE\.add\(ammo\("([^"]+)",\s*\d+\)\)/) { m ->
+            ammoEntries = ammoEntries + 1
+            if (!ammo.contains(m.group(1))) {
+                problems << "ammo '${m.group(1)}' is not in reference-ids.json"
+            }
+        }
+        if (ammoEntries != 0) {
+            problems << "VPB ammo must be paired with its gun via gun(gun, ammo), not added as standalone ammo entries (found ${ammoEntries})"
+        }
+
+        each(/LOOT_TABLE\.add\(attachment\("([^"]+)"\)\)/) { m ->
+            if (!attachments.contains(m.group(1))) {
+                problems << "attachment '${m.group(1)}' is not in reference-ids.json"
+            }
+        }
+
+        each(/LOOT_TABLE\.add\(misc\("([^"]+)"\)\)/) { m ->
+            if (!misc.contains(m.group(1))) {
+                problems << "misc '${m.group(1)}' is not in reference-ids.json"
+            }
+        }
+
+        each(/LOOT_TABLE\.add\(vpbBlock\("([^"]+)"\)\)/) { m ->
+            if (!blocks.contains(m.group(1))) {
+                problems << "vpbBlock '${m.group(1)}' is not in reference-ids.json"
+            }
+        }
+
+        each(/LOOT_TABLE\.add\(vanilla\("([^"]+)",\s*\d+,\s*"([^"]+)"\)\)/) { m ->
+            def rarity = m.group(2)
+            if (!['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'].contains(rarity)) {
+                problems << "vanilla entry '${m.group(1)}' has invalid rarity '${rarity}'"
+            }
+        }
+
+        if (source.contains('taczGun(') || source.contains('taczAttachment(')) {
+            problems << "cross-mod TACZ loot entries are not allowed: Lucky Block VPB only manages its own pool"
+        }
+
+        if (!problems.isEmpty()) {
+            throw new GradleException("validateLootIds failed:\n  - " + problems.join("\n  - "))
+        }
+        logger.lifecycle("validateLootIds: OK (guns=${guns.size()}, ammo=0, attachments=${attachments.size()}, misc=${misc.size()}, blocks=${blocks.size()})")
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'validateLootIds'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = 'luckyblockvpb'
+        }
+    }
+}
+

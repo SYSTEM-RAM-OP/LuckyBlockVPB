@@ -1,0 +1,28 @@
+{
+  "parent": "luckyblockvpb:root",
+  "display": {
+    "icon": {
+      "item": "luckyblockvpb:lucky_block_vpb"
+    },
+    "title": {
+      "translate": "advancements.luckyblockvpb.first_gun.title"
+    },
+    "description": {
+      "translate": "advancements.luckyblockvpb.first_gun.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code_trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code_trigger"
+    ]
+  ]
+}

@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example 0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build and Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build with Gradle
+        run: ./gradlew build --no-daemon --console=plain
+
+      - name: Show build output
+        run: ls -l build/libs
+
+      - name: Resolve tag and version
+        id: refs
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="${{ github.event.inputs.tag }}"
+          fi
+          version="${tag#v}"
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.refs.outputs.tag }}
+          name: ${{ steps.refs.outputs.tag }}
+          body_path: .github/release_body.md
+          files: build/libs/LuckyBlockVPB-*.jar
+          draft: false
+          prerelease: false
+
+      - name: Build on JitPack
+        run: |
+          repo="${{ github.repository }}"
+          version="${{ steps.refs.outputs.version }}"
+          url="https://jitpack.io/com/github/${repo}/${version}/build.log"
+          echo "Triggering JitPack build for ${repo}@${version}"
+          for i in $(seq 1 60); do
+            log="$(curl -sL "$url")"
+            if echo "$log" | grep -q "BUILD SUCCESSFUL"; then
+              echo "JitPack build succeeded"
+              echo "$log" | tail -20
+              exit 0
+            fi
+            if echo "$log" | grep -q "BUILD FAILED"; then
+              echo "JitPack build FAILED"
+              echo "$log" | tail -40
+              exit 1
+            fi
+            echo "Waiting for JitPack build ($i/60)..."
+            sleep 10
+          done
+          echo "WARNING: JitPack build did not finish within 10 minutes"
+
+      - name: Publish to Modrinth and CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3.2
+        with:
+          files: build/libs/LuckyBlockVPB-*.jar
+          name: Lucky Block VPB ${{ steps.refs.outputs.version }}
+          version: ${{ steps.refs.outputs.version }}
+          version-type: beta
+          changelog-file: .github/release_body.md
+          loaders: forge
+          game-versions: 1.20.1
+          java: 17
+          modrinth-dependencies: |
+            og4KPYmA(required)
+          curseforge-dependencies: |
+            961053(required)
+
+          modrinth-id: MODRINTH_PROJECT_ID
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          curseforge-id: CURSEFORGE_PROJECT_ID
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
