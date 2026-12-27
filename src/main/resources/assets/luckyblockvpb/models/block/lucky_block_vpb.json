@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "luckyblockvpb:block/lucky_block_modern_guns"
+  },
+  "render_type": "solid"
+}

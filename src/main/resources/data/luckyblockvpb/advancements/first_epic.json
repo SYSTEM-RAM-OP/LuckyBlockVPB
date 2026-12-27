@@ -1,0 +1,28 @@
+{
+  "parent": "luckyblockvpb:first_gun",
+  "display": {
+    "icon": {
+      "item": "luckyblockvpb:lucky_block_vpb"
+    },
+    "title": {
+      "translate": "advancements.luckyblockvpb.first_epic.title"
+    },
+    "description": {
+      "translate": "advancements.luckyblockvpb.first_epic.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code_trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code_trigger"
+    ]
+  ]
+}
